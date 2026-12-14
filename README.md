@@ -4,27 +4,27 @@
 
 # Prerequisites:
 
-1. Read and follow the steps of [YouTube's guide to getting started with YouTube Data API](https://developers.google.com/youtube/data/getting-started) to get your 'client secrets' json file.
+1. Install all necessary dependencies using `pip install -r requirements.txt`
 
-2. Create a Genius.com api key in [this website (not sussy website)](https://genius.com/api-clients)
+2. Read and follow the steps of [YouTube's guide to getting started with YouTube Data API](https://developers.google.com/youtube/data/getting-started) to get your 'client secrets' json file.
 
-3. Modify the `genius_token` variable in line 15, and the `client_secrets_file` variable in line 41.
+3. Create a Genius.com api key in [this website (not sussy website)](https://genius.com/api-clients)
 
 ## Installation
 
-pip
+1. Clone the repository 
+
 ```bash
-pip install toes
+git clone https://github.com/quandelaa/toes.git
 ```
 
-uv
-```bash
-uv tool install toes
-```
+2. Modify the `genius_token` variable in line 15, and the `client_secrets_file` variable in line 41.
 
 ## Usage
 
-(no arguments needed, only interactive mode)
+1. Activate virtual environment
+
+2. Do the thing
 
 ```bash
 $ toes

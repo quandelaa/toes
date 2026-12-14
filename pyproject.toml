@@ -1,8 +1,10 @@
 [project]
 name = "toes"
 version = "0.1.0"
-description = "Add your description here"
+description = "A tool that downloads YouTube videos of tracks of an album as .m4a files (can be modified to download .mp3) through the YouTube Data API search feature."
 readme = "README.md"
+license = "MIT"
+description-content-type = "text/markdown"
 authors = [
     { name = "quandelaa", email = "sergiotobamasilalahi@gmail.com" }
 ]
@@ -14,6 +16,9 @@ dependencies = [
     "lyricsgenius>=3.19.0",
     "yt-dlp>=2026.12.6",
 ]
+
+[project.urls]
+Repository = "https://github.com/quandelaa/toes"
 
 [project.scripts]
 toes = "toes.main:main"
