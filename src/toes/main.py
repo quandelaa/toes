@@ -1,0 +1,109 @@
+import os
+import yt_dlp
+from lyricsgenius import Genius
+
+import google_auth_oauthlib.flow
+import googleapiclient.discovery
+import googleapiclient.errors
+
+scopes = ["https://www.googleapis.com/auth/youtube",
+          "https://www.googleapis.com/auth/youtube.force-ssl",
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtubepartner"]
+
+def get_album_tracks(album) -> list:
+    genius_token = "YOUR GENIUS TOKEN"
+    
+    genius = Genius(genius_token)
+    found_albums = genius.search_albums(album, 3)['sections'][0]['hits']
+
+    for i, hit in enumerate(found_albums):
+        print(f"{i+1}. {hit['result']['full_title']}")
+
+    pick = int(input("Which: "))-1
+    print()
+
+    album_id = found_albums[pick]['result']['id']
+    raw_tracks = genius.album_tracks(album_id, text_format='plain')['tracks']
+
+    tracks = list()
+
+    for track in raw_tracks:
+       tracks.append(track['song']['full_title'])
+
+    return tracks
+
+def setup_yt_api() -> googleapiclient.discovery.build:
+    os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
+
+    api_service_name = "youtube"
+    api_version = "v3"
+    client_secrets_file = "path/to/your/client_secrets_file"
+
+    flow = google_auth_oauthlib.flow.InstalledAppFlow.from_client_secrets_file(
+        client_secrets_file, scopes)
+    credentials = flow.run_local_server(port=0)
+    youtube = googleapiclient.discovery.build(
+        api_service_name, api_version, credentials=credentials)
+
+    return youtube
+
+def get_yt_vid_url(youtube, track) -> str:
+    request = youtube.search().list(
+        part="snippet",
+        q=track,
+        order="relevance",
+        maxResults=4
+    )
+
+    response = request.execute()
+    videoIds = dict()
+
+    for i, item in enumerate(response['items']):
+        if item['id']['kind'] == "youtube#video":
+            title = item['snippet']['title']
+            videoIds[title] = item['id']['videoId']
+            print(f"{i+1}. {title} (https://www.youtube.com/watch?v={videoIds[title]})")
+
+    which = int(input("Which: "))
+
+    return f"https://www.youtube.com/watch?v={videoIds[list(videoIds.keys())[which-1]]}"
+
+def download_track(path, urls) -> None:
+    ydl_opts = {
+        # change to mp3 if u want
+        'format': 'm4a/bestaudio/best',
+        "outtmpl": f"{path}%(title)s.%(ext)s",
+        'quiet': True,
+        'no_warnings': True,
+        'postprocessors': [{
+            'key': 'FFmpegExtractAudio',
+            # here too
+            'preferredcodec': 'm4a',
+        }]
+    }
+
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        ydl.download(urls)
+
+def main():
+    album = input("Album: ")
+    path = input("Path: ")
+
+    tracks = get_album_tracks(album)
+    yt_api = setup_yt_api()
+
+    urls = list()
+
+    for track in tracks:
+        print(track)
+
+        url = get_yt_vid_url(yt_api, track)
+        print(url)
+
+        urls.append(url)
+
+    print(f"\nDownloading..")
+    download_track(path, urls)
+
+    print("\nAll Fucking Done!")
