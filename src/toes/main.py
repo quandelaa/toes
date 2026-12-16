@@ -12,10 +12,12 @@ scopes = ["https://www.googleapis.com/auth/youtube",
           "https://www.googleapis.com/auth/youtubepartner"]
 
 def get_album_tracks(album) -> list:
-    genius_token = "YOUR GENIUS TOKEN"
+    genius_token = input("Genius.com token: ")
     
     genius = Genius(genius_token)
-    found_albums = genius.search_albums(album, 3)['sections'][0]['hits']
+    found_albums = genius.search_albums(album, 10)['sections'][0]['hits']
+
+    print()
 
     for i, hit in enumerate(found_albums):
         print(f"{i+1}. {hit['result']['full_title']}")
@@ -38,7 +40,7 @@ def setup_yt_api() -> googleapiclient.discovery.build:
 
     api_service_name = "youtube"
     api_version = "v3"
-    client_secrets_file = "path/to/your/client_secrets_file"
+    client_secrets_file = input("Path to client_secrets_file: ")
 
     flow = google_auth_oauthlib.flow.InstalledAppFlow.from_client_secrets_file(
         client_secrets_file, scopes)
@@ -71,14 +73,14 @@ def get_yt_vid_url(youtube, track) -> str:
 
 def download_track(path, urls) -> None:
     ydl_opts = {
-        # change to mp3 if u want
         'format': 'm4a/bestaudio/best',
-        "outtmpl": f"{path}%(title)s.%(ext)s",
+        "outtmpl": f"{path}%(autonumber)s. %(title)s.%(ext)s",
+        'autonumber_size': 1,
+        'autonumber-start': 1,
         'quiet': True,
         'no_warnings': True,
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
-            # here too
             'preferredcodec': 'm4a',
         }]
     }
@@ -87,7 +89,7 @@ def download_track(path, urls) -> None:
         ydl.download(urls)
 
 def main():
-    album = input("Album: ")
+    album = input("Album name: ")
     path = input("Path: ")
 
     tracks = get_album_tracks(album)
@@ -96,7 +98,7 @@ def main():
     urls = list()
 
     for track in tracks:
-        print(track)
+        print('\n', track)
 
         url = get_yt_vid_url(yt_api, track)
         print(url)
@@ -106,4 +108,4 @@ def main():
     print(f"\nDownloading..")
     download_track(path, urls)
 
-    print("\nAll Fucking Done!")
+    print("\nAll Fucking Done!\n")
