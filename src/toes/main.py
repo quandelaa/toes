@@ -1,5 +1,6 @@
 import os
 import yt_dlp
+import pathlib
 from lyricsgenius import Genius
 
 import google_auth_oauthlib.flow
@@ -11,7 +12,13 @@ scopes = ["https://www.googleapis.com/auth/youtube",
           "https://www.googleapis.com/auth/youtube.readonly",
           "https://www.googleapis.com/auth/youtubepartner"]
 
-def get_album_tracks(album) -> list:
+def create_dir(path, full_title) -> None:
+    full_path = path + full_title
+
+    path = pathlib.Path(full_path).expanduser()
+    path.mkdir(parents=True, exist_ok=True)
+
+def get_album_tracks(album) -> tuple:
     genius_token = input("Genius.com token: ")
     
     genius = Genius(genius_token)
@@ -26,6 +33,7 @@ def get_album_tracks(album) -> list:
     print()
 
     album_id = found_albums[pick]['result']['id']
+    full_title = found_albums[pick]['result']['full_title']
     raw_tracks = genius.album_tracks(album_id, text_format='plain')['tracks']
 
     tracks = list()
@@ -33,7 +41,7 @@ def get_album_tracks(album) -> list:
     for track in raw_tracks:
        tracks.append(track['song']['full_title'])
 
-    return tracks
+    return tracks, full_title
 
 def setup_yt_api() -> googleapiclient.discovery.build:
     os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
@@ -42,6 +50,7 @@ def setup_yt_api() -> googleapiclient.discovery.build:
     api_version = "v3"
     client_secrets_file = input("Path to client_secrets_file: ")
 
+    print()
     flow = google_auth_oauthlib.flow.InstalledAppFlow.from_client_secrets_file(
         client_secrets_file, scopes)
     credentials = flow.run_local_server(port=0)
@@ -75,7 +84,7 @@ def download_track(path, urls) -> None:
     ydl_opts = {
         'format': 'm4a/bestaudio/best',
         "outtmpl": f"{path}%(autonumber)s. %(title)s.%(ext)s",
-        'autonumber_size': 1,
+        'autonumber_size': 2,
         'autonumber-start': 1,
         'quiet': True,
         'no_warnings': True,
@@ -90,9 +99,9 @@ def download_track(path, urls) -> None:
 
 def main():
     album = input("Album name: ")
-    path = input("Path: ")
+    path = input("Parent path: ")
 
-    tracks = get_album_tracks(album)
+    tracks, full_title = get_album_tracks(album)
     yt_api = setup_yt_api()
 
     urls = list()
@@ -106,6 +115,9 @@ def main():
         urls.append(url)
 
     print(f"\nDownloading..")
+    create_dir(path, full_title)
     download_track(path, urls)
 
-    print("\nAll Fucking Done!\n")
+    print("\nAll Fucking Done!")
+    print("All Fucking Done!")
+    print("All Fucking Done!\n")
