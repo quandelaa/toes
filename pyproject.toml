@@ -1,6 +1,6 @@
 [project]
 name = "toes"
-version = "0.2.0"
+version = "0.3.0"
 description = "A tool that downloads YouTube videos of tracks of an album as .m4a files (can be modified to download .mp3) through the YouTube Data API search feature."
 readme = "README.md"
 license = "MIT"
